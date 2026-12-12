@@ -426,9 +426,6 @@
         padding:4px 10px;border-radius:999px;
       }
       .dl-status{margin-top:13px;text-align:center;color:var(--faint);font-size:13.5px;font-weight:600}
-      .dl-alt{margin-top:8px;text-align:center;color:var(--faint);font-size:13.5px;font-weight:600}
-      .dl-alt a{color:var(--muted);font-weight:700;text-underline-offset:3px}
-      .dl-alt a:hover{color:var(--text)}
       .install{margin-top:28px;border-top:1px solid var(--line);padding-top:24px}
       .install h4{margin:0 0 14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-family:"Manrope",sans-serif}
       .install ol{margin:0;padding:0;list-style:none;counter-reset:inst;display:grid;gap:12px}
@@ -886,9 +883,8 @@
           </div>
 
           <div class="dl-grid">
-            <!-- Windows buttons use GitHub's latest-release addresses: keep the
-                 release assets named Meshroom-Setup.exe (installer) and
-                 Meshroom-win-x64.zip (portable) and they always serve the
+            <!-- The Windows button uses GitHub's latest-release address: keep the
+                 release asset named Meshroom-Setup.exe and it always serves the
                  newest version with no site change. -->
             <article class="dl-card windows">
               <div class="dl-head">
@@ -900,19 +896,18 @@
                   <span>Installer · version 1.0 · automatic updates</span>
                 </div>
               </div>
-              <p>The installer sets Meshroom up on your PC and keeps it up to date automatically — new versions arrive on their own, with no unzipping or hunting for links.</p>
+              <p>The installer sets Meshroom up on your PC and keeps it up to date automatically — new versions arrive on their own, with no hunting for links.</p>
               <a class="dl-btn live" href="https://github.com/cetopk/Meshroom/releases/latest/download/Meshroom-Setup.exe" aria-describedby="winStatus">
                 <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
                 Download for Windows
               </a>
               <p class="dl-status live" id="winStatus">Available now — installs Meshroom and keeps it up to date automatically.</p>
-              <p class="dl-alt">Prefer no install? <a href="https://github.com/cetopk/Meshroom/releases/latest/download/Meshroom-win-x64.zip">Download the portable zip</a> instead.</p>
               <div class="install">
                 <h4>Installing is</h4>
                 <ol>
                   <li><span>Download and <b>run the installer</b> (<code>Meshroom-Setup.exe</code>).</span></li>
                   <li><span>The app isn&rsquo;t code-signed yet, so Windows SmartScreen may warn you. Click <b>More info</b>, then <b>Run anyway</b>.</span></li>
-                  <li><span>Finish the installer and open Meshroom. Your settings carry over from the portable version, and updates install automatically from here on.</span></li>
+                  <li><span>Finish the installer and open Meshroom — updates install automatically from here on.</span></li>
                 </ol>
               </div>
             </article>
@@ -994,7 +989,7 @@
             </details>
             <details>
               <summary>Which platforms does it run on?<svg class="chev" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-              <div class="answer"><b>Windows</b> (an installer that keeps Meshroom up to date automatically, with a portable zip if you prefer no install) and <b>Android</b> (an APK you install directly). The same room code works across both, so a friend on a phone and a friend on a PC land in the same room.</div>
+              <div class="answer"><b>Windows</b> (an installer that keeps Meshroom up to date automatically) and <b>Android</b> (an APK you install directly). The same room code works across both, so a friend on a phone and a friend on a PC land in the same room.</div>
             </details>
             <details>
               <summary>Where are my messages stored?<svg class="chev" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
