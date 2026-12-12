@@ -574,7 +574,7 @@
               <div class="mock-dots" aria-hidden="true"><i></i><i></i><i></i></div>
               <div class="mock-room">friday-night <span>· room</span></div>
               <div class="code-chip">
-                <small>Code</small> K7M2PX
+                <small>Code</small> ******
                 <button type="button" id="copyCode" aria-label="Copy the example room code">Copy</button>
               </div>
             </div>
@@ -812,7 +812,7 @@
               <h3>Share the code</h3>
               <p>Every room gets a short 6-character code. Send it however you already talk — text, email, across the room.</p>
               <div class="code-tiles" aria-hidden="true">
-                <span>K</span><span>7</span><span>M</span><span>2</span><span>P</span><span>X</span>
+                <span>*</span><span>*</span><span>*</span><span>*</span><span>*</span><span>*</span>
               </div>
             </article>
             <article class="step">
@@ -1055,7 +1055,7 @@
               setTimeout(function () { copyBtn.textContent = "Copy"; }, 1600);
             };
             if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText("K7M2PX").then(done, done);
+              navigator.clipboard.writeText("******").then(done, done);
             } else { done(); }
           });
         }
