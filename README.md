@@ -1,6 +1,6 @@
 # Meshroom
 
-**Chat that goes user to user.**
+**Chat that goes user to user. This was something I made for my friends and I to use but I wanted to share it.**
 
 [![Latest release](https://img.shields.io/github/v/release/cetopk/Meshroom)](https://github.com/cetopk/Meshroom/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/cetopk/Meshroom/total)](https://github.com/cetopk/Meshroom/releases)
