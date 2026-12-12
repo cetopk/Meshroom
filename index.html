@@ -1,0 +1,1232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="description" content="Meshroom is a peer-to-peer chat app. No accounts, no servers storing your messages — create a room, share a 6-character code, and chat user to user." />
+    <link rel="icon" href="data:," />
+    <title>Meshroom — Chat that goes user to user</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#171d2a;
+        --bg-deep:#101623;
+        --panel:#1f283c;
+        --panel-2:#232f47;
+        --panel-3:#1a2233;
+        --line:rgba(255,255,255,.09);
+        --line-strong:rgba(255,255,255,.16);
+        --text:#eef1ff;
+        --muted:#a9b3c9;
+        --faint:#7e8aa5;
+        --accent:#7c6cff;
+        --accent-soft:rgba(124,108,255,.16);
+        --mint:#2ee6a8;
+        --mint-soft:rgba(46,230,168,.13);
+        --amber:#ffc46b;
+        --rose:#ff7d9c;
+        --radius:20px;
+        --shadow:0 24px 60px rgba(4,8,18,.45);
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;
+        background:var(--bg);
+        color:var(--text);
+        font-family:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+        font-size:17px;
+        line-height:1.6;
+        -webkit-font-smoothing:antialiased;
+        overflow-x:hidden;
+        padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+      }
+      h1,h2,h3{font-family:"Sora",system-ui,sans-serif;line-height:1.12;margin:0;letter-spacing:-.02em}
+      p{margin:0}
+      a{color:inherit}
+      button{font:inherit;cursor:pointer}
+      button,[role="button"],summary{min-height:36px}
+      ::selection{background:var(--accent);color:#fff}
+      .wrap{width:min(1180px,100% - 40px);margin-inline:auto}
+      @media (max-width:560px){.wrap{width:calc(100% - 32px)}}
+
+      /* ---------- nav ---------- */
+      .nav{
+        position:sticky;top:0;z-index:50;
+        background:rgba(23,29,42,.82);
+        backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+        border-bottom:1px solid var(--line);
+      }
+      .nav-inner{display:flex;align-items:center;gap:28px;min-height:62px}
+      .nav-links{display:flex;gap:6px;margin-left:auto;align-items:center}
+      .nav-links a{
+        text-decoration:none;color:var(--muted);font-weight:600;font-size:15px;
+        padding:9px 13px;border-radius:10px;min-height:36px;display:inline-flex;align-items:center;
+      }
+      .nav-links a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+      .nav-links a.nav-cta{
+        background:var(--accent);color:#fff;padding-inline:18px;border-radius:11px;
+        box-shadow:0 8px 22px rgba(124,108,255,.35);
+      }
+      .nav-links a.nav-cta:hover{background:#8d7fff}
+      .nav-tag{color:var(--faint);font-size:14px;font-weight:600;display:flex;align-items:center;gap:9px}
+      .nav-tag .dot{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px var(--mint-soft)}
+      @media (max-width:760px){
+        .nav-tag{display:none}
+        .nav-links{margin-left:0;width:100%;justify-content:space-between;gap:2px}
+        .nav-links a{padding:9px 8px;font-size:14px}
+        .nav-links a.nav-cta{padding-inline:14px}
+      }
+      @media (max-width:430px){.nav-links a.hide-sm{display:none}}
+
+      /* ---------- hero ---------- */
+      .hero{position:relative;padding:76px 0 30px;overflow:hidden}
+      #mesh{position:absolute;inset:0;width:100%;height:100%;opacity:.55;pointer-events:none}
+      .hero::after{
+        content:"";position:absolute;inset:auto 0 0;height:180px;pointer-events:none;
+        background:linear-gradient(to bottom,transparent,var(--bg));
+      }
+      .hero-grid{
+        position:relative;z-index:2;display:grid;gap:52px;align-items:center;
+        grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);
+      }
+      @media (max-width:960px){.hero-grid{grid-template-columns:1fr}.hero{padding-top:48px}}
+      .pill{
+        display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
+        border:1px solid var(--line-strong);background:rgba(255,255,255,.04);
+        padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:700;color:var(--muted);
+      }
+      .pill b{color:var(--mint);font-weight:800}
+      .pill .sep{color:var(--faint)}
+      h1{font-size:clamp(44px,6.4vw,72px);font-weight:800;margin:24px 0 20px}
+      h1 .grad{
+        background:linear-gradient(92deg,var(--accent) 10%,var(--mint) 95%);
+        -webkit-background-clip:text;background-clip:text;color:transparent;
+      }
+      .lede{font-size:clamp(17px,2vw,19.5px);color:var(--muted);max-width:34em}
+      .lede strong{color:var(--text)}
+      .hero-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-top:32px}
+      .btn{
+        display:inline-flex;align-items:center;gap:10px;text-decoration:none;
+        font-weight:800;font-size:16px;padding:14px 26px;border-radius:14px;min-height:52px;
+        border:1px solid transparent;transition:transform .15s ease,background .15s ease;
+      }
+      .btn svg{flex:none}
+      .btn-primary{background:var(--accent);color:#fff;box-shadow:0 14px 34px rgba(124,108,255,.38)}
+      .btn-primary:hover{background:#8d7fff;transform:translateY(-1px)}
+      .btn-ghost{background:rgba(255,255,255,.05);border-color:var(--line-strong);color:var(--text)}
+      .btn-ghost:hover{background:rgba(255,255,255,.09)}
+      .hero-note{margin-top:18px;color:var(--faint);font-size:14.5px;font-weight:600}
+      .hero-note .soon{color:var(--amber)}
+
+      /* ---------- app mock ---------- */
+      .mock{
+        background:var(--panel-3);border:1px solid var(--line-strong);border-radius:22px;
+        box-shadow:var(--shadow);overflow:hidden;font-size:14px;
+      }
+      .mock-bar{
+        display:flex;align-items:center;gap:12px;padding:12px 16px;
+        background:rgba(255,255,255,.03);border-bottom:1px solid var(--line);
+      }
+      .mock-dots{display:flex;gap:7px}
+      .mock-dots i{width:11px;height:11px;border-radius:50%;display:block}
+      .mock-dots i:nth-child(1){background:#ff6b6b}
+      .mock-dots i:nth-child(2){background:var(--amber)}
+      .mock-dots i:nth-child(3){background:var(--mint)}
+      .mock-room{font-family:"Sora",sans-serif;font-weight:700;font-size:15px}
+      .mock-room span{color:var(--faint);font-weight:500}
+      .code-chip{
+        margin-left:auto;display:inline-flex;align-items:center;gap:9px;
+        background:var(--accent-soft);border:1px solid rgba(124,108,255,.45);
+        color:#cfc8ff;border-radius:10px;padding:6px 8px 6px 12px;min-height:36px;
+        font-family:"JetBrains Mono",monospace;font-weight:700;letter-spacing:.14em;font-size:13.5px;
+      }
+      .code-chip small{font-family:"Manrope",sans-serif;letter-spacing:0;color:var(--muted);font-weight:700;font-size:11.5px;text-transform:uppercase}
+      .code-chip button{
+        background:var(--accent);color:#fff;border:0;border-radius:7px;
+        font-family:"Manrope",sans-serif;font-weight:800;font-size:12.5px;
+        padding:6px 11px;min-height:32px;letter-spacing:0;
+      }
+      .code-chip button:hover{background:#8d7fff}
+      .mock-body{display:grid;grid-template-columns:172px minmax(0,1fr);min-height:400px}
+      .mock-side{
+        border-right:1px solid var(--line);padding:16px 12px;background:rgba(0,0,0,.14);
+        display:flex;flex-direction:column;gap:20px;
+      }
+      .mock-side h4{
+        margin:0 0 8px 8px;font-size:10.5px;letter-spacing:.14em;color:var(--faint);
+        text-transform:uppercase;font-family:"Manrope",sans-serif;
+      }
+      .chan{
+        display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:9px;
+        color:var(--muted);font-weight:600;white-space:nowrap;
+      }
+      .chan svg{flex:none;opacity:.8}
+      .chan.active{background:var(--accent-soft);color:#fff}
+      .chan .who{margin-left:auto;display:flex}
+      .chan .who i{
+        width:18px;height:18px;border-radius:50%;display:grid;place-items:center;
+        font-size:9.5px;font-style:normal;font-weight:800;color:#101623;border:2px solid var(--panel-3);
+      }
+      .chan .who i + i{margin-left:-6px}
+      .mock-main{display:flex;flex-direction:column;min-width:0}
+      .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:16px 16px 4px}
+      .tile{
+        border-radius:14px;background:var(--panel-2);border:1px solid var(--line);
+        aspect-ratio:16/12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+        position:relative;overflow:hidden;text-align:center;padding:8px;
+      }
+      .tile .ava{
+        width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;
+        font-family:"Sora",sans-serif;font-weight:800;font-size:17px;color:#101623;
+      }
+      .tile .tname{font-weight:700;font-size:12.5px;display:flex;align-items:center;gap:6px}
+      .tile.speaking{border-color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint)}
+      .tile.screen{background:linear-gradient(140deg,#2b2456,#173b34);padding-top:22px}
+      .tile.screen .play{
+        width:34px;height:34px;flex:none;border-radius:50%;background:rgba(255,255,255,.14);
+        display:grid;place-items:center;color:#fff;
+      }
+      .tile .tag{
+        position:absolute;top:8px;left:8px;font-size:10px;font-weight:800;letter-spacing:.08em;
+        background:rgba(10,14,24,.65);padding:3px 8px;border-radius:6px;color:var(--mint);text-transform:uppercase;
+      }
+      .msgs{padding:14px 18px 8px;display:flex;flex-direction:column;gap:15px}
+      .msg{display:flex;gap:11px;align-items:flex-start}
+      .msg .ava{
+        width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;
+        font-family:"Sora",sans-serif;font-weight:800;font-size:14px;color:#101623;
+      }
+      .msg .mhead{font-weight:800;font-size:13.5px}
+      .msg .mhead time{color:var(--faint);font-weight:600;font-size:11.5px;margin-left:7px}
+      .msg .mbody{color:#cfd7ea;font-size:14px;line-height:1.45}
+      .react{
+        display:inline-flex;gap:6px;align-items:center;margin-top:6px;
+        background:rgba(255,255,255,.06);border:1px solid var(--line);
+        padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;color:var(--muted);
+      }
+      .react b{color:var(--mint)}
+      .mock-input{
+        margin:auto 16px 16px;display:flex;align-items:center;gap:10px;
+        background:rgba(255,255,255,.05);border:1px solid var(--line);
+        border-radius:12px;padding:11px 14px;color:var(--faint);font-weight:600;white-space:nowrap;
+      }
+      .mock-input svg{flex:none}
+      .mock-input .send{margin-left:auto;color:var(--accent);display:grid;place-items:center}
+      @media (max-width:640px){
+        .mock-body{grid-template-columns:118px minmax(0,1fr);min-height:0}
+        .mock-side{padding:12px 8px;gap:14px}
+        .chan{font-size:12.5px;padding:6px 7px;white-space:normal;line-height:1.25}
+        .chan .who{display:none}
+        .tiles{grid-template-columns:repeat(3,1fr);gap:7px;padding:12px 12px 2px}
+        .tile .ava{width:32px;height:32px;font-size:14px}
+        .tile .tname{font-size:11px}
+        .msgs{padding:12px 13px 6px;gap:12px}
+        .msg .mbody{font-size:13px}
+        .code-chip small{display:none}
+        .mock-room span{display:none}
+      }
+
+      /* ---------- trust strip ---------- */
+      .strip{position:relative;z-index:2;padding:34px 0 6px}
+      .strip ul{
+        list-style:none;margin:0;padding:20px 8px;display:grid;gap:14px;
+        grid-template-columns:repeat(4,1fr);
+        border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+      }
+      .strip li{display:flex;gap:11px;align-items:flex-start;font-weight:700;font-size:15px;line-height:1.4}
+      .strip li span{color:var(--muted);font-weight:600;display:block;font-size:13.5px}
+      .strip svg{flex:none;color:var(--mint);margin-top:2px}
+      @media (max-width:860px){.strip ul{grid-template-columns:repeat(2,1fr)}}
+      @media (max-width:460px){.strip ul{grid-template-columns:1fr}}
+
+      /* ---------- sections ---------- */
+      section{padding:88px 0 8px}
+      .sec-head{max-width:44em;margin-bottom:42px}
+      .sec-head h2{font-size:clamp(30px,4.4vw,44px);font-weight:800;margin-bottom:14px}
+      .sec-head p{color:var(--muted);font-size:17.5px}
+      .sec-head .kicker{
+        color:var(--mint);font-weight:800;font-size:13px;letter-spacing:.16em;
+        text-transform:uppercase;margin-bottom:14px;display:block;
+      }
+
+      /* features bento */
+      .bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+      .card{
+        background:var(--panel-3);border:1px solid var(--line);border-radius:var(--radius);
+        padding:26px;position:relative;overflow:hidden;
+      }
+      .card h3{font-size:19px;font-weight:700;margin:16px 0 8px}
+      .card p{color:var(--muted);font-size:15px;line-height:1.55}
+      .card .icon{
+        width:46px;height:46px;border-radius:13px;display:grid;place-items:center;
+        background:var(--accent-soft);color:#b7adff;
+      }
+      .card .icon.mint{background:var(--mint-soft);color:var(--mint)}
+      .span3{grid-column:span 3}.span2{grid-column:span 2}.span4{grid-column:span 4}.span6{grid-column:span 6}
+      @media (max-width:920px){.span3,.span4{grid-column:span 6}.span2{grid-column:span 3}}
+      @media (max-width:600px){.span2{grid-column:span 6}.card{padding:22px}}
+      .chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+      .chips li{
+        list-style:none;font-weight:700;font-size:13.5px;color:#d6ddf2;
+        background:rgba(255,255,255,.055);border:1px solid var(--line);
+        padding:7px 13px;border-radius:999px;display:inline-flex;gap:7px;align-items:center;
+      }
+      .chips{padding:0}
+      .chips svg{color:var(--mint)}
+      .mini-poll{margin-top:18px;display:grid;gap:8px;max-width:420px}
+      .mini-poll .opt{
+        position:relative;border:1px solid var(--line);border-radius:11px;padding:9px 13px;
+        font-size:13.5px;font-weight:700;overflow:hidden;display:flex;justify-content:space-between;gap:10px;
+      }
+      .mini-poll .opt i{position:absolute;inset:0;background:var(--accent-soft);transform-origin:left}
+      .mini-poll .opt span,.mini-poll .opt b{position:relative}
+      .mini-poll .opt b{color:var(--mint)}
+      .watch-bar{
+        margin-top:18px;background:rgba(0,0,0,.25);border:1px solid var(--line);
+        border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px;
+      }
+      .watch-bar .play{
+        width:42px;height:42px;border-radius:50%;background:var(--accent);color:#fff;
+        display:grid;place-items:center;flex:none;
+      }
+      .watch-bar .track{flex:1;min-width:0}
+      .watch-bar .track b{font-size:14px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+      .watch-bar .track span{color:var(--faint);font-size:12.5px;font-weight:600}
+      .progress{height:5px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:8px;overflow:hidden}
+      .progress i{display:block;height:100%;width:46%;background:var(--mint);border-radius:99px}
+      .swatches{display:flex;gap:11px;margin-top:18px;flex-wrap:wrap}
+      .swatch{
+        width:44px;height:44px;border-radius:13px;border:2px solid transparent;padding:0;
+        display:grid;place-items:center;color:#101623;
+      }
+      .swatch[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+      .swatch-note{margin-top:12px;color:var(--faint);font-size:13px;font-weight:600}
+
+      /* whiteboard demo */
+      .board-wrap{margin-top:18px}
+      #board{
+        width:100%;height:190px;display:block;border-radius:14px;touch-action:none;cursor:crosshair;
+        background:
+          radial-gradient(circle,rgba(255,255,255,.13) 1px,transparent 1.4px) 0 0/22px 22px,
+          #141b2a;
+        border:1px solid var(--line);
+      }
+      .board-tools{display:flex;gap:9px;align-items:center;margin-top:12px;flex-wrap:wrap}
+      .pen{
+        width:38px;height:38px;border-radius:50%;border:2px solid transparent;padding:0;flex:none;
+      }
+      .pen[aria-pressed="true"]{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.16)}
+      .board-tools .clear{
+        margin-left:auto;background:rgba(255,255,255,.06);border:1px solid var(--line-strong);
+        color:var(--text);font-weight:700;font-size:13.5px;padding:8px 16px;border-radius:10px;min-height:38px;
+      }
+      .board-tools .clear:hover{background:rgba(255,255,255,.1)}
+      .board-hint{color:var(--faint);font-size:13px;font-weight:600}
+
+      /* how it works */
+      .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;position:relative}
+      @media (max-width:820px){.steps{grid-template-columns:1fr}}
+      .step{
+        background:var(--panel-3);border:1px solid var(--line);border-radius:var(--radius);padding:28px;
+      }
+      .step .num{
+        font-family:"Sora",sans-serif;font-weight:800;font-size:15px;color:var(--mint);
+        width:38px;height:38px;border-radius:12px;background:var(--mint-soft);
+        display:grid;place-items:center;margin-bottom:18px;
+      }
+      .step h3{font-size:20px;margin-bottom:8px}
+      .step p{color:var(--muted);font-size:15.5px}
+      .code-tiles{display:flex;gap:7px;margin-top:20px}
+      .code-tiles span{
+        font-family:"JetBrains Mono",monospace;font-weight:700;font-size:19px;
+        width:40px;height:50px;display:grid;place-items:center;border-radius:10px;
+        background:rgba(255,255,255,.05);border:1px solid var(--line-strong);color:#fff;
+      }
+      .code-tiles span:nth-child(odd){border-color:rgba(124,108,255,.55);background:var(--accent-soft)}
+      .step .fine{margin-top:16px;color:var(--faint);font-size:13.5px;font-weight:600}
+
+      /* privacy */
+      .privacy{
+        display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:48px;align-items:center;
+        background:linear-gradient(150deg,#1c2540,#16202f 60%);
+        border:1px solid var(--line);border-radius:28px;padding:48px;
+      }
+      @media (max-width:920px){.privacy{grid-template-columns:1fr;padding:32px 24px;gap:34px}}
+      .privacy h2{font-size:clamp(28px,4vw,40px);font-weight:800;margin-bottom:16px}
+      .privacy .lead{color:var(--muted);font-size:17px;margin-bottom:26px}
+      .privacy ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+      .privacy li{display:flex;gap:13px;align-items:flex-start}
+      .privacy li svg{flex:none;color:var(--mint);margin-top:3px}
+      .privacy li b{display:block;font-size:16px}
+      .privacy li span{color:var(--muted);font-size:15px;line-height:1.5}
+      .diagram{
+        background:rgba(10,15,26,.45);border:1px solid var(--line);border-radius:20px;padding:30px 24px;
+      }
+      .peer-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+      .peer{text-align:center;flex:none}
+      .peer .ava{
+        width:58px;height:58px;border-radius:50%;margin:0 auto 9px;display:grid;place-items:center;
+        font-family:"Sora",sans-serif;font-weight:800;font-size:22px;color:#101623;
+      }
+      .peer b{font-size:14px;display:block}
+      .peer span{color:var(--faint);font-size:12px;font-weight:700}
+      .direct-line{flex:1;text-align:center;min-width:0}
+      .direct-line .wire{
+        height:3px;border-radius:99px;margin:0 4px 10px;
+        background:repeating-linear-gradient(90deg,var(--mint) 0 12px,transparent 12px 20px);
+      }
+      .direct-line b{color:var(--mint);font-size:13px;display:block;line-height:1.35}
+      .direct-line span{color:var(--muted);font-size:12.5px;font-weight:600;line-height:1.4;display:block;margin-top:3px}
+      .broker{
+        margin-top:26px;border:1.5px dashed rgba(255,255,255,.22);border-radius:14px;
+        padding:15px 18px;text-align:center;
+      }
+      .broker b{font-size:14.5px}
+      .broker span{color:var(--muted);font-size:13.5px;display:block;margin-top:3px;line-height:1.5}
+      .broker .no{color:var(--rose);font-weight:800}
+
+      /* download */
+      .dl-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+      @media (max-width:820px){.dl-grid{grid-template-columns:1fr}}
+      .dl-card{
+        background:var(--panel-3);border:1px solid var(--line);border-radius:26px;padding:36px;
+        display:flex;flex-direction:column;
+      }
+      @media (max-width:560px){.dl-card{padding:28px 22px}}
+      .dl-head{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+      .dl-head .os{
+        width:56px;height:56px;border-radius:16px;display:grid;place-items:center;flex:none;
+        background:var(--accent-soft);color:#b7adff;
+      }
+      .dl-card.android .os{background:var(--mint-soft);color:var(--mint)}
+      .dl-head h3{font-size:25px;font-weight:800}
+      .dl-head span{color:var(--faint);font-weight:700;font-size:13.5px;display:block;margin-top:2px}
+      .dl-card > p{color:var(--muted);font-size:15.5px;margin-bottom:24px}
+      .dl-btn{
+        display:flex;align-items:center;justify-content:center;gap:11px;width:100%;
+        padding:16px 22px;border-radius:15px;border:1.5px dashed var(--line-strong);
+        background:rgba(255,255,255,.04);color:var(--muted);
+        font-weight:800;font-size:16.5px;min-height:58px;cursor:not-allowed;
+      }
+      a.dl-btn.live{
+        text-decoration:none;border-style:solid;border-color:transparent;
+        background:var(--accent);color:#fff;cursor:pointer;
+        box-shadow:0 14px 34px rgba(124,108,255,.38);
+        transition:transform .15s ease,background .15s ease;
+      }
+      a.dl-btn.live:hover{background:#8d7fff;transform:translateY(-1px)}
+      .dl-status.live{color:var(--mint)}
+      .dl-btn .soon-pill{
+        background:rgba(255,196,107,.16);color:var(--amber);border:1px solid rgba(255,196,107,.4);
+        font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+        padding:4px 10px;border-radius:999px;
+      }
+      .dl-status{margin-top:13px;text-align:center;color:var(--faint);font-size:13.5px;font-weight:600}
+      .dl-alt{margin-top:8px;text-align:center;color:var(--faint);font-size:13.5px;font-weight:600}
+      .dl-alt a{color:var(--muted);font-weight:700;text-underline-offset:3px}
+      .dl-alt a:hover{color:var(--text)}
+      .install{margin-top:28px;border-top:1px solid var(--line);padding-top:24px}
+      .install h4{margin:0 0 14px;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);font-family:"Manrope",sans-serif}
+      .install ol{margin:0;padding:0;list-style:none;counter-reset:inst;display:grid;gap:12px}
+      .install li{
+        counter-increment:inst;display:flex;gap:12px;color:var(--muted);font-size:15px;line-height:1.55;
+      }
+      .install li::before{
+        content:counter(inst);flex:none;width:26px;height:26px;border-radius:8px;margin-top:1px;
+        background:rgba(255,255,255,.07);color:var(--text);font-weight:800;font-size:13px;
+        display:grid;place-items:center;
+      }
+      .install b,.install code{color:var(--text)}
+      .install code{
+        font-family:"JetBrains Mono",monospace;font-size:13.5px;
+        background:rgba(255,255,255,.07);padding:1px 7px;border-radius:6px;
+      }
+      .dl-note{
+        margin-top:18px;display:flex;gap:12px;align-items:flex-start;
+        background:rgba(255,196,107,.07);border:1px solid rgba(255,196,107,.25);
+        border-radius:16px;padding:18px 20px;color:#e8d9bd;font-size:15px;line-height:1.55;
+      }
+      .dl-note svg{flex:none;color:var(--amber);margin-top:2px}
+      .dl-note b{color:var(--amber)}
+
+      /* support / donations */
+      .support{
+        margin-top:18px;display:flex;align-items:center;gap:28px;flex-wrap:wrap;
+        background:linear-gradient(150deg,#1c2540,#16202f 60%);
+        border:1px solid var(--line);border-radius:26px;padding:32px 36px;
+      }
+      .support-text{flex:1 1 340px;min-width:0;display:flex;gap:18px;align-items:flex-start}
+      .support-text .os{
+        width:56px;height:56px;border-radius:16px;display:grid;place-items:center;flex:none;
+        background:rgba(255,125,156,.14);color:var(--rose);
+      }
+      .support-text h3{font-size:23px;font-weight:800;margin-bottom:7px}
+      .support-text p{color:var(--muted);font-size:15.5px;line-height:1.55;max-width:38em}
+      .support-action{flex:0 1 320px;min-width:min(320px,100%)}
+      .support-btn{width:100%}
+      @media (max-width:560px){.support{padding:28px 22px}.support-action{flex-basis:100%}}
+
+      /* faq */
+      .faq{max-width:820px}
+      .faq details{
+        border:1px solid var(--line);background:var(--panel-3);border-radius:16px;margin-bottom:12px;
+        overflow:hidden;
+      }
+      .faq summary{
+        cursor:pointer;list-style:none;display:flex;align-items:center;gap:14px;
+        padding:19px 22px;font-family:"Sora",sans-serif;font-weight:700;font-size:16.5px;
+      }
+      .faq summary::-webkit-details-marker{display:none}
+      .faq summary .chev{margin-left:auto;flex:none;color:var(--faint);transition:transform .2s ease}
+      .faq details[open ] summary .chev{transform:rotate(180deg)}
+      .faq details[open ] summary{color:#fff}
+      .faq .answer{padding:0 22px 21px;color:var(--muted);font-size:15.5px;line-height:1.65;max-width:62em}
+      .faq .answer b{color:var(--text)}
+
+      /* contributors */
+      .contributors{display:grid;grid-template-columns:1fr;gap:16px;max-width:820px}
+      .contributor{
+        display:flex;align-items:center;gap:18px;
+        background:var(--panel-3);border:1px solid var(--line);border-radius:var(--radius);
+        padding:24px 26px;
+      }
+      .contributor .ava{
+        width:56px;height:56px;border-radius:50%;flex:none;display:grid;place-items:center;
+        font-family:"Sora",sans-serif;font-weight:800;font-size:23px;color:#101623;
+      }
+      .contributor h3{font-size:20px;font-weight:700;word-break:break-word}
+      .contributor .role{
+        display:inline-block;margin-top:6px;font-size:12.5px;font-weight:800;
+        letter-spacing:.06em;text-transform:uppercase;
+        padding:4px 11px;border-radius:999px;
+      }
+      .contributor .role.dev{background:var(--accent-soft);color:#b7adff;border:1px solid rgba(124,108,255,.4)}
+
+      /* footer */
+      footer{margin-top:96px;border-top:1px solid var(--line);background:var(--bg-deep)}
+      .foot{
+        display:flex;gap:22px;align-items:center;flex-wrap:wrap;
+        padding:36px 0 calc(36px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+      }
+      .foot .brand{font-family:"Sora",sans-serif;font-weight:800;font-size:19px}
+      .foot .brand span{color:var(--muted);font-family:"Manrope",sans-serif;font-weight:600;font-size:14.5px;display:block;margin-top:3px}
+      .foot nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+      .foot nav a{
+        color:var(--muted);text-decoration:none;font-weight:600;font-size:14.5px;
+        padding:9px 12px;border-radius:9px;min-height:36px;display:inline-flex;align-items:center;
+      }
+      .foot nav a:hover{color:var(--text);background:rgba(255,255,255,.06)}
+      .author{
+        width:100%;border-top:1px solid var(--line);padding-top:20px;
+        color:var(--faint);font-size:14px;font-weight:600;display:flex;gap:8px;flex-wrap:wrap;
+      }
+      .author b{color:var(--muted)}
+
+      @media (prefers-reduced-motion:reduce){
+        html{scroll-behavior:auto}
+        *{transition:none !important;animation:none !important}
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="nav">
+      <div class="wrap nav-inner">
+        <div class="nav-tag"><span class="dot" aria-hidden="true"></span> Peer-to-peer chat, no accounts</div>
+        <nav class="nav-links" aria-label="Page sections">
+          <a href="#features">Features</a>
+          <a href="#how" class="hide-sm">How it works</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#faq" class="hide-sm">FAQ</a>
+          <a href="#download" class="nav-cta">Download</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <!-- ================= HERO ================= -->
+      <div class="hero">
+        <canvas id="mesh" aria-hidden="true"></canvas>
+        <div class="wrap hero-grid">
+          <div>
+            <span class="pill"><b>No accounts</b><span class="sep">·</span> No message servers <span class="sep">·</span> Rooms by 6-character code</span>
+            <h1>Chat that goes <span class="grad">user to user.</span></h1>
+            <p class="lede">
+              Meshroom is a chat app with the middle taken out. Create a room, share its
+              code, and your messages, voice, webcam, and screen travel
+              <strong>directly between you and your friends</strong> — encrypted the whole way,
+              with no sign-up and no server storing your conversations.
+            </p>
+            <div class="hero-ctas">
+              <a class="btn btn-primary" href="#download">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+                Get Meshroom
+              </a>
+              <a class="btn btn-ghost" href="#how">See how it works</a>
+            </div>
+            <p class="hero-note">Free for Windows — available now · <span class="soon">Android coming soon</span></p>
+          </div>
+
+          <!-- Illustrative room mock -->
+          <div class="mock" role="img" aria-label="Illustration of a Meshroom room with text channels, a voice channel, a screen share, and chat messages">
+            <div class="mock-bar">
+              <div class="mock-dots" aria-hidden="true"><i></i><i></i><i></i></div>
+              <div class="mock-room">friday-night <span>· room</span></div>
+              <div class="code-chip">
+                <small>Code</small> K7M2PX
+                <button type="button" id="copyCode" aria-label="Copy the example room code">Copy</button>
+              </div>
+            </div>
+            <div class="mock-body">
+              <aside class="mock-side" aria-hidden="true">
+                <div>
+                  <h4>Text channels</h4>
+                  <div class="chan active"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 3 7 21M17 3l-2 18M4 8h17M3 16h17"/></svg>general</div>
+                  <div class="chan"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 3 7 21M17 3l-2 18M4 8h17M3 16h17"/></svg>clips</div>
+                  <div class="chan"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 3 7 21M17 3l-2 18M4 8h17M3 16h17"/></svg>plans</div>
+                </div>
+                <div>
+                  <h4>Voice</h4>
+                  <div class="chan">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>
+                    Lounge
+                    <span class="who"><i style="background:#2ee6a8">M</i><i style="background:#ffc46b">J</i><i style="background:#ff7d9c">P</i></span>
+                  </div>
+                  <div class="chan"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>Focus</div>
+                </div>
+                <div>
+                  <h4>Together</h4>
+                  <div class="chan"><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Watch Together</div>
+                  <div class="chan"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 5 5 5L8 21H3v-5z"/><path d="m12 7 5 5"/></svg>Whiteboard</div>
+                </div>
+              </aside>
+              <div class="mock-main">
+                <div class="tiles" aria-hidden="true">
+                  <div class="tile speaking">
+                    <div class="ava" style="background:#2ee6a8">M</div>
+                    <div class="tname">Maya
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2ee6a8" stroke-width="2.4" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+                    </div>
+                  </div>
+                  <div class="tile screen">
+                    <span class="tag">Sharing</span>
+                    <div class="play"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></div>
+                    <div class="tname">Jon&rsquo;s screen · with audio</div>
+                  </div>
+                  <div class="tile">
+                    <div class="ava" style="background:#ff7d9c">P</div>
+                    <div class="tname">Priya
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#7e8aa5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m23 7-7 5 7 5z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                    </div>
+                  </div>
+                </div>
+                <div class="msgs" aria-hidden="true">
+                  <div class="msg">
+                    <div class="ava" style="background:#2ee6a8">M</div>
+                    <div>
+                      <div class="mhead">Maya<time>8:42 PM</time></div>
+                      <div class="mbody">Room&rsquo;s up — code is in the header, jump in. No account, just pick a name.</div>
+                      <span class="react"><b>♥</b> 3</span>
+                    </div>
+                  </div>
+                  <div class="msg">
+                    <div class="ava" style="background:#ffc46b">J</div>
+                    <div>
+                      <div class="mhead">Jon<time>8:43 PM</time></div>
+                      <div class="mbody">Sharing my screen with audio. Queue the next video in Watch Together?</div>
+                    </div>
+                  </div>
+                  <div class="msg">
+                    <div class="ava" style="background:#ff7d9c">P</div>
+                    <div>
+                      <div class="mhead">Priya<time>8:44 PM</time></div>
+                      <div class="mbody">Already sketching the plan on the whiteboard.</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="mock-input" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+                  Message #general
+                  <span class="send"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg></span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wrap strip">
+          <ul>
+            <li>
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+              <div>No accounts<span>Pick a name and you&rsquo;re in. Nothing to register.</span></div>
+            </li>
+            <li>
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4.5"/></svg>
+              <div>Encrypted end to end<span>WebRTC encryption, plus a room encryption layer on top.</span></div>
+            </li>
+            <li>
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="m8.6 10.6 6.8-3.2M8.6 13.4l6.8 3.2"/></svg>
+              <div>Truly peer-to-peer<span>Chat flows device to device, not through a company server.</span></div>
+            </li>
+            <li>
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="13" height="11" rx="2"/><path d="M8 20h6M11 16v4"/><rect x="17.5" y="9" width="4.5" height="11" rx="1.4"/></svg>
+              <div>Windows &amp; Android<span>The same rooms on your PC and your phone. Free.</span></div>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- ================= FEATURES ================= -->
+      <section id="features">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="kicker">Features</span>
+            <h2>A room with everything in it.</h2>
+            <p>Channels, calls, screen sharing, and the fun stuff — all inside one room, all travelling peer to peer. No bots to invite, no server to rent, no account to make.</p>
+          </div>
+
+          <div class="bento">
+            <article class="card span3">
+              <div class="icon">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2.3-2.9A8 8 0 1 1 21 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01" stroke-width="3"/></svg>
+              </div>
+              <h3>Text &amp; voice channels</h3>
+              <p>Organize a room the way your group actually talks — a channel per topic, voice rooms you can drop into, and a member list that shows who&rsquo;s around.</p>
+              <ul class="chips">
+                <li>Reactions</li><li>Replies</li><li>Pins</li><li>Search</li><li>File sharing</li>
+              </ul>
+              <div class="mini-poll" aria-hidden="true">
+                <div class="opt"><i style="transform:scaleX(.68)"></i><span>Game night Friday</span><b>68%</b></div>
+                <div class="opt"><i style="transform:scaleX(.32)"></i><span>Movie night Saturday</span><b>32%</b></div>
+              </div>
+              <p style="margin-top:12px;font-size:13.5px;color:var(--faint);font-weight:600">Polls settle it without a 40-message thread.</p>
+            </article>
+
+            <article class="card span3">
+              <div class="icon mint">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8M12 17v4"/><path d="m10 8 5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg>
+              </div>
+              <h3>Screen sharing &amp; webcam</h3>
+              <p>Share your whole screen or a single window — with its audio — or turn on your webcam. Viewers get their own volume and mute for your share, and a full-screen button that just works.</p>
+              <ul class="chips">
+                <li>Share with audio</li><li>Webcam</li><li>Per-viewer volume</li><li>Full screen</li>
+              </ul>
+            </article>
+
+            <article class="card span3">
+              <div class="icon">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.8v14.4L19 12z"/></svg>
+              </div>
+              <h3>Watch Together</h3>
+              <p>Paste a YouTube link and everyone watches in sync. One person DJs — play, pause, seek, skip — anyone can queue what&rsquo;s next, and late joiners land right where the video is. Voice keeps running over the top.</p>
+              <div class="watch-bar" aria-hidden="true">
+                <div class="play"><svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg></div>
+                <div class="track">
+                  <b>Now playing — queued by Priya</b>
+                  <span>3 in queue · everyone in sync</span>
+                  <div class="progress"><i></i></div>
+                </div>
+              </div>
+            </article>
+
+            <article class="card span3">
+              <div class="icon mint">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 4.5 5 5L8 21H3v-5z"/><path d="m12.5 6.5 5 5"/></svg>
+              </div>
+              <h3>Shared whiteboard</h3>
+              <p>A live canvas in every room. Sketch a plan, diagram an idea, or just doodle — everyone draws at once, and late joiners see the board as it stands. Try it:</p>
+              <div class="board-wrap">
+                <canvas id="board" aria-label="Try the whiteboard: draw here with your mouse or finger"></canvas>
+                <div class="board-tools">
+                  <button type="button" class="pen" data-color="#2ee6a8" style="background:#2ee6a8" aria-pressed="true" aria-label="Mint pen"></button>
+                  <button type="button" class="pen" data-color="#9d8fff" style="background:#9d8fff" aria-pressed="false" aria-label="Purple pen"></button>
+                  <button type="button" class="pen" data-color="#ffc46b" style="background:#ffc46b" aria-pressed="false" aria-label="Amber pen"></button>
+                  <button type="button" class="pen" data-color="#ff7d9c" style="background:#ff7d9c" aria-pressed="false" aria-label="Pink pen"></button>
+                  <span class="board-hint">Draw on the board</span>
+                  <button type="button" class="clear" id="boardClear">Clear</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="card span2">
+              <div class="icon">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.4 3.2-5.2 6.5-5.2s5.9 1.8 6.5 5.2"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6M18.6 15.1c1.6.8 2.6 2.4 2.9 4.9"/></svg>
+              </div>
+              <h3>Friends, DMs &amp; direct calls</h3>
+              <p>Keep a friends list, message people one-to-one, and call them directly — voice or video, no room needed. All over the same direct, encrypted connection as rooms.</p>
+            </article>
+
+            <article class="card span2">
+              <div class="icon mint">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-4.5L5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              </div>
+              <h3>Saved rooms, revived</h3>
+              <p>Save a room and bring it back later under the same code — channels, name, picture, theme, and ban list intact. If several people revive it at once, one hosts and everyone else simply joins.</p>
+            </article>
+
+            <article class="card span2">
+              <div class="icon">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor" stroke="none"/></svg>
+              </div>
+              <h3>Passwords where they matter</h3>
+              <p>A join password keeps a room to the people you meant to invite. A separate admin password guards the settings — channels, bans, and who runs the place.</p>
+            </article>
+
+            <article class="card span6">
+              <div class="icon mint">
+                <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="16" cy="10" r="1.3" fill="currentColor" stroke="none"/><path d="M12 21c-1.2-1.6-.4-3.4 1.4-3.9 1.5-.4 2.4-1.3 2.4-2.6"/></svg>
+              </div>
+              <h3>Themes &amp; customization</h3>
+              <p>Make a room feel like yours — themes, room picture, your own look. Tap a color to re-skin this page the way you&rsquo;d re-skin a room:</p>
+              <div class="swatches" role="group" aria-label="Try a theme color">
+                <button type="button" class="swatch" data-accent="#7c6cff" data-mint="#2ee6a8" style="background:linear-gradient(135deg,#7c6cff 50%,#2ee6a8 50%)" aria-pressed="true" aria-label="Purple and mint theme"></button>
+                <button type="button" class="swatch" data-accent="#ff7d9c" data-mint="#ffc46b" style="background:linear-gradient(135deg,#ff7d9c 50%,#ffc46b 50%)" aria-pressed="false" aria-label="Pink and amber theme"></button>
+                <button type="button" class="swatch" data-accent="#38b6ff" data-mint="#7c6cff" style="background:linear-gradient(135deg,#38b6ff 50%,#7c6cff 50%)" aria-pressed="false" aria-label="Blue and purple theme"></button>
+                <button type="button" class="swatch" data-accent="#2ee6a8" data-mint="#38b6ff" style="background:linear-gradient(135deg,#2ee6a8 50%,#38b6ff 50%)" aria-pressed="false" aria-label="Mint and blue theme"></button>
+                <button type="button" class="swatch" data-accent="#ffc46b" data-mint="#ff7d9c" style="background:linear-gradient(135deg,#ffc46b 50%,#ff7d9c 50%)" aria-pressed="false" aria-label="Amber and pink theme"></button>
+              </div>
+              <p class="swatch-note" id="swatchNote">Meshroom&rsquo;s own purple &amp; mint.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= HOW IT WORKS ================= -->
+      <section id="how">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="kicker">How it works</span>
+            <h2>From code to conversation in seconds.</h2>
+            <p>No sign-up form, no email verification, no &ldquo;create your server.&rdquo; A room is just a code you share with the people you want in it.</p>
+          </div>
+          <div class="steps">
+            <article class="step">
+              <div class="num">1</div>
+              <h3>Create a room</h3>
+              <p>Open Meshroom, pick a display name, and start a room. Add channels, set a picture and theme, and add a join password if you want one.</p>
+              <p class="fine">Your device hosts the room — there&rsquo;s no account behind it.</p>
+            </article>
+            <article class="step">
+              <div class="num">2</div>
+              <h3>Share the code</h3>
+              <p>Every room gets a short 6-character code. Send it however you already talk — text, email, across the room.</p>
+              <div class="code-tiles" aria-hidden="true">
+                <span>K</span><span>7</span><span>M</span><span>2</span><span>P</span><span>X</span>
+              </div>
+            </article>
+            <article class="step">
+              <div class="num">3</div>
+              <h3>Friends join</h3>
+              <p>They type the code, pick a name, and they&rsquo;re in — text, voice, webcam, screen share, Watch Together, whiteboard. That&rsquo;s the whole setup.</p>
+              <p class="fine">Save the room to revive it later under the same code.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PRIVACY ================= -->
+      <section id="privacy">
+        <div class="wrap">
+          <div class="privacy">
+            <div>
+              <span class="kicker" style="color:var(--mint);font-weight:800;font-size:13px;letter-spacing:.16em;text-transform:uppercase;display:block;margin-bottom:14px">Privacy, by architecture</span>
+              <h2>No middle server holding your chat.</h2>
+              <p class="lead">Most chat apps route everything through company servers that store it. Meshroom doesn&rsquo;t have those servers — so there&rsquo;s nothing to store, scan, or leak.</p>
+              <ul>
+                <li>
+                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
+                  <div><b>Direct connections</b><span>Messages, voice, webcam, and screen video travel straight between users over encrypted WebRTC.</span></div>
+                </li>
+                <li>
+                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
+                  <div><b>An encryption layer on top</b><span>Rooms add their own end-to-end encryption, so the conversation is sealed before it ever leaves your device.</span></div>
+                </li>
+                <li>
+                  <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 12.5 5 5 10-11"/></svg>
+                  <div><b>No accounts, no profiles</b><span>Nothing to register means no email, no phone number, and no identity database tied to your chats.</span></div>
+                </li>
+              </ul>
+            </div>
+            <div class="diagram" role="img" aria-label="Diagram: two users connected directly by an encrypted peer-to-peer link. A public broker below only introduces them and never sees the chat.">
+              <div class="peer-row">
+                <div class="peer">
+                  <div class="ava" style="background:#2ee6a8">You</div>
+                  <b>Your device</b><span>Windows / Android</span>
+                </div>
+                <div class="direct-line">
+                  <div class="wire"></div>
+                  <b>Encrypted, peer to peer</b>
+                  <span>messages · voice · webcam · screen</span>
+                </div>
+                <div class="peer">
+                  <div class="ava" style="background:#9d8fff">Fr</div>
+                  <b>Your friend</b><span>their device</span>
+                </div>
+              </div>
+              <div class="broker">
+                <b>The public broker</b>
+                <span>It only introduces your devices so they can find each other — like handing out a phone number. <span class="no">It never sees the chat.</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= DOWNLOAD ================= -->
+      <section id="download">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="kicker">Download</span>
+            <h2>Get Meshroom.</h2>
+            <p>Meshroom is free. The Windows installer is live — it installs Meshroom and keeps it up to date automatically. Android is coming soon; its install notes show exactly what to expect when it arrives.</p>
+          </div>
+
+          <div class="dl-grid">
+            <!-- Windows buttons use GitHub's latest-release addresses: keep the
+                 release assets named Meshroom-Setup.exe (installer) and
+                 Meshroom-win-x64.zip (portable) and they always serve the
+                 newest version with no site change. -->
+            <article class="dl-card windows">
+              <div class="dl-head">
+                <div class="os" aria-hidden="true">
+                  <svg width="27" height="27" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.6 10.8 4.5v7H3zM12.2 4.3 21 3v8.5h-8.8zM3 12.9h7.8v7L3 18.8zM12.2 12.9H21V21l-8.8-1.3z"/></svg>
+                </div>
+                <div>
+                  <h3>Windows</h3>
+                  <span>Installer · version 1.0 · automatic updates</span>
+                </div>
+              </div>
+              <p>The installer sets Meshroom up on your PC and keeps it up to date automatically — new versions arrive on their own, with no unzipping or hunting for links.</p>
+              <a class="dl-btn live" href="https://github.com/cetopk/Meshroom/releases/latest/download/Meshroom-Setup.exe" aria-describedby="winStatus">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+                Download for Windows
+              </a>
+              <p class="dl-status live" id="winStatus">Available now — installs Meshroom and keeps it up to date automatically.</p>
+              <p class="dl-alt">Prefer no install? <a href="https://github.com/cetopk/Meshroom/releases/latest/download/Meshroom-win-x64.zip">Download the portable zip</a> instead.</p>
+              <div class="install">
+                <h4>Installing is</h4>
+                <ol>
+                  <li><span>Download and <b>run the installer</b> (<code>Meshroom-Setup.exe</code>).</span></li>
+                  <li><span>The app isn&rsquo;t code-signed yet, so Windows SmartScreen may warn you. Click <b>More info</b>, then <b>Run anyway</b>.</span></li>
+                  <li><span>Finish the installer and open Meshroom. Your settings carry over from the portable version, and updates install automatically from here on.</span></li>
+                </ol>
+              </div>
+            </article>
+
+            <!--
+              TO PUBLISH THE ANDROID DOWNLOAD:
+              Replace the disabled <button class="dl-btn" ...> below with a link, e.g.
+              <a class="dl-btn" href="downloads/Meshroom.apk" download>…</a>
+              and remove the "Coming soon" pill + status line. No redesign needed.
+            -->
+            <article class="dl-card android">
+              <div class="dl-head">
+                <div class="os" aria-hidden="true">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16.5v-5.2A6 6 0 0 1 18 11.3v5.2"/><path d="M4.5 16.5h15"/><path d="M7 20.5v-4M17 20.5v-4"/><path d="m7.5 5.2-2-2.7M16.5 5.2l2-2.7"/><circle cx="9.3" cy="12.6" r=".6" fill="currentColor" stroke="none"/><circle cx="14.7" cy="12.6" r=".6" fill="currentColor" stroke="none"/></svg>
+                </div>
+                <div>
+                  <h3>Android</h3>
+                  <span>APK · direct install</span>
+                </div>
+              </div>
+              <p>The same rooms, channels, and calls on your phone — join from the couch, revive a saved room from anywhere.</p>
+              <button type="button" class="dl-btn" disabled aria-describedby="andStatus">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+                Download for Android
+                <span class="soon-pill">Coming soon</span>
+              </button>
+              <p class="dl-status" id="andStatus">Not available yet — check back soon.</p>
+              <div class="install">
+                <h4>When it&rsquo;s live, installing is</h4>
+                <ol>
+                  <li><span>Download the <b>APK</b> file to your phone.</span></li>
+                  <li><span>Open it. Android will ask you to allow <b>&ldquo;install unknown apps&rdquo;</b> for the app you opened it from (your browser or Files app) — allow it, then go back and tap Install.</span></li>
+                  <li><span>Open Meshroom, pick a name, and join a room with its code.</span></li>
+                </ol>
+              </div>
+            </article>
+          </div>
+
+          <div class="dl-note">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg>
+            <p><b>Windows is available now; Android is coming soon.</b> The Windows button always serves the latest release, so you&rsquo;ll get the newest version without hunting for links. Nothing to sign up for — that&rsquo;s rather the point.</p>
+          </div>
+
+          <div class="support" id="support">
+            <div class="support-text">
+              <div class="os" aria-hidden="true">
+                <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5C7 16.8 3.5 13.6 3.5 9.9A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.5 3.3c0 3.7-3.5 6.9-8.5 10.6z"/></svg>
+              </div>
+              <div>
+                <h3>Support Meshroom</h3>
+                <p>Meshroom is free, with no servers storing your chat and no accounts to sell. If it earns a place in your day, you can chip in on Ko-fi to help keep it that way — free, independent, and server-free.</p>
+              </div>
+            </div>
+            <div class="support-action">
+              <a class="dl-btn live support-btn" href="https://ko-fi.com/cetopk" target="_blank" rel="noopener noreferrer">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C7 16.8 3.5 13.6 3.5 9.9A4.6 4.6 0 0 1 12 6.6a4.6 4.6 0 0 1 8.5 3.3c0 3.7-3.5 6.9-8.5 10.6z"/></svg>
+                Donate on Ko-fi
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FAQ ================= -->
+      <section id="faq">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="kicker">FAQ</span>
+            <h2>Questions, answered plainly.</h2>
+          </div>
+          <div class="faq">
+            <details open>
+              <summary>Do I need an account?<svg class="chev" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <div class="answer">No. There&rsquo;s no sign-up, no email, no password to remember. You pick a display name, and you join a room by typing its <b>6-character code</b>. That&rsquo;s the whole onboarding.</div>
+            </details>
+            <details>
+              <summary>Is Meshroom free?<svg class="chev" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <div class="answer">Yes — free on both Windows and Android, with the full feature set: channels, voice, screen sharing, webcam, Watch Together, whiteboard, DMs, and the rest. There&rsquo;s no paid tier hiding the good parts.</div>
+            </details>
+            <details>
+              <summary>Which platforms does it run on?<svg class="chev" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <div class="answer"><b>Windows</b> (an installer that keeps Meshroom up to date automatically, with a portable zip if you prefer no install) and <b>Android</b> (an APK you install directly). The same room code works across both, so a friend on a phone and a friend on a PC land in the same room.</div>
+            </details>
+            <details>
+              <summary>Where are my messages stored?<svg class="chev" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <div class="answer">Not on a Meshroom server — there isn&rsquo;t one storing them. Conversations travel device to device over encrypted WebRTC, with a room-level end-to-end encryption layer on top. The broker that introduces peers <b>never sees the chat</b>.</div>
+            </details>
+            <details>
+              <summary>What happens when the host leaves? Can a room come back?<svg class="chev" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <div class="answer">Rooms can be <b>saved and revived</b> later under the same code, with their channels, name, picture, theme, and ban list intact. If several people revive the same room at once, one of them becomes host and the rest automatically join that room — you can&rsquo;t end up with two rooms under one code.</div>
+            </details>
+            <details>
+              <summary>Can I keep a room private?<svg class="chev" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+              <div class="answer">Yes. Set a <b>join password</b> so only people you&rsquo;ve shared it with can get in, and a separate <b>admin password</b> to protect room settings. The code gets them to the door; the password decides who comes through it.</div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CONTRIBUTORS ================= -->
+      <section id="contributors">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="kicker">Contributors</span>
+            <h2>The person behind Meshroom.</h2>
+          </div>
+          <div class="contributors">
+            <article class="contributor">
+              <div class="ava" style="background:#9d8fff" aria-hidden="true">C</div>
+              <div>
+                <h3>cetopk</h3>
+                <span class="role dev">Developer</span>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap foot">
+        <div class="brand">Meshroom<span>Chat that goes user to user.</span></div>
+        <nav aria-label="Footer">
+          <a href="#features">Features</a>
+          <a href="#how">How it works</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#faq">FAQ</a>
+          <a href="#download">Download</a>
+        </nav>
+        <div class="author"><span>Author: <b>cetopk</b></span><span aria-hidden="true">·</span><span>Free for Windows · Android coming soon</span></div>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---- copy the example room code ---- */
+        var copyBtn = document.getElementById("copyCode");
+        if (copyBtn) {
+          copyBtn.addEventListener("click", function () {
+            var done = function () {
+              copyBtn.textContent = "Copied";
+              setTimeout(function () { copyBtn.textContent = "Copy"; }, 1600);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText("K7M2PX").then(done, done);
+            } else { done(); }
+          });
+        }
+
+        /* ---- theme swatches re-skin the page ---- */
+        var notes = [
+          "Meshroom’s own purple & mint.",
+          "Pink & amber — loud, in a good way.",
+          "Blue & purple, deep-water edition.",
+          "Mint & blue, fresh out of the box.",
+          "Amber & pink, sunset shift."
+        ];
+        var swatches = Array.prototype.slice.call(document.querySelectorAll(".swatch"));
+        var note = document.getElementById("swatchNote");
+        swatches.forEach(function (sw, i) {
+          sw.addEventListener("click", function () {
+            document.documentElement.style.setProperty("--accent", sw.dataset.accent);
+            document.documentElement.style.setProperty("--mint", sw.dataset.mint);
+            swatches.forEach(function (s) { s.setAttribute("aria-pressed", s === sw ? "true" : "false"); });
+            if (note) note.textContent = notes[i] || "";
+          });
+        });
+
+        /* ---- FAQ: one open at a time ---- */
+        var faqs = Array.prototype.slice.call(document.querySelectorAll(".faq details"));
+        faqs.forEach(function (d) {
+          d.addEventListener("toggle", function () {
+            if (!d.open) return;
+            faqs.forEach(function (o) { if (o !== d) o.open = false; });
+          });
+        });
+
+        /* ---- whiteboard demo ---- */
+        var board = document.getElementById("board");
+        if (board && board.getContext) {
+          var bctx = board.getContext("2d");
+          var penColor = "#2ee6a8";
+          var drawing = false, last = null;
+          function sizeBoard() {
+            var r = board.getBoundingClientRect();
+            var keep = null;
+            if (board.width > 0) {
+              keep = document.createElement("canvas");
+              keep.width = board.width; keep.height = board.height;
+              keep.getContext("2d").drawImage(board, 0, 0);
+            }
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            board.width = Math.round(r.width * dpr);
+            board.height = Math.round(r.height * dpr);
+            bctx.lineCap = "round"; bctx.lineJoin = "round";
+            if (keep) bctx.drawImage(keep, 0, 0);
+          }
+          function pos(e) {
+            var r = board.getBoundingClientRect();
+            return {
+              x: (e.clientX - r.left) * (board.width / r.width),
+              y: (e.clientY - r.top) * (board.height / r.height)
+            };
+          }
+          board.addEventListener("pointerdown", function (e) {
+            drawing = true; last = pos(e);
+            board.setPointerCapture(e.pointerId);
+            bctx.strokeStyle = penColor;
+            bctx.lineWidth = 3.2 * (board.width / board.getBoundingClientRect().width);
+            bctx.beginPath(); bctx.moveTo(last.x, last.y);
+            bctx.lineTo(last.x + 0.1, last.y + 0.1); bctx.stroke();
+            e.preventDefault();
+          });
+          board.addEventListener("pointermove", function (e) {
+            if (!drawing) return;
+            var p = pos(e);
+            bctx.strokeStyle = penColor;
+            bctx.beginPath(); bctx.moveTo(last.x, last.y); bctx.lineTo(p.x, p.y); bctx.stroke();
+            last = p;
+          });
+          ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+            board.addEventListener(ev, function () { drawing = false; last = null; });
+          });
+          Array.prototype.forEach.call(document.querySelectorAll(".pen"), function (pen) {
+            pen.addEventListener("click", function () {
+              penColor = pen.dataset.color;
+              Array.prototype.forEach.call(document.querySelectorAll(".pen"), function (p) {
+                p.setAttribute("aria-pressed", p === pen ? "true" : "false");
+              });
+            });
+          });
+          var clear = document.getElementById("boardClear");
+          if (clear) clear.addEventListener("click", function () {
+            bctx.clearRect(0, 0, board.width, board.height);
+          });
+          sizeBoard();
+          var resizeT;
+          window.addEventListener("resize", function () {
+            clearTimeout(resizeT); resizeT = setTimeout(sizeBoard, 180);
+          });
+        }
+
+        /* ---- peer-mesh hero background ---- */
+        var canvas = document.getElementById("mesh");
+        if (canvas && canvas.getContext) {
+          var ctx = canvas.getContext("2d");
+          var nodes = [], W = 0, H = 0, raf = null;
+          function build() {
+            var hero = canvas.parentElement;
+            W = hero.clientWidth; H = hero.clientHeight;
+            var dpr = Math.min(window.devicePixelRatio || 1, 2);
+            canvas.width = W * dpr; canvas.height = H * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            var count = Math.max(22, Math.min(64, Math.round(W * H / 26000)));
+            nodes = [];
+            for (var i = 0; i < count; i++) {
+              nodes.push({
+                x: Math.random() * W, y: Math.random() * H,
+                vx: (Math.random() - 0.5) * 0.32, vy: (Math.random() - 0.5) * 0.32,
+                r: Math.random() < 0.18 ? 2.6 : 1.6,
+                mint: Math.random() < 0.35
+              });
+            }
+          }
+          function frame() {
+            ctx.clearRect(0, 0, W, H);
+            var link = 138;
+            for (var i = 0; i < nodes.length; i++) {
+              var a = nodes[i];
+              for (var j = i + 1; j < nodes.length; j++) {
+                var b = nodes[j];
+                var dx = a.x - b.x, dy = a.y - b.y;
+                var d2 = dx * dx + dy * dy;
+                if (d2 < link * link) {
+                  var alpha = (1 - Math.sqrt(d2) / link) * 0.34;
+                  ctx.strokeStyle = "rgba(140,128,255," + alpha.toFixed(3) + ")";
+                  ctx.lineWidth = 1;
+                  ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                }
+              }
+            }
+            nodes.forEach(function (n) {
+              ctx.fillStyle = n.mint ? "rgba(46,230,168,.85)" : "rgba(157,143,255,.85)";
+              ctx.beginPath(); ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2); ctx.fill();
+              if (!reduced) {
+                n.x += n.vx; n.y += n.vy;
+                if (n.x < -10) n.x = W + 10; if (n.x > W + 10) n.x = -10;
+                if (n.y < -10) n.y = H + 10; if (n.y > H + 10) n.y = -10;
+              }
+            });
+            if (!reduced) raf = requestAnimationFrame(frame);
+          }
+          build(); frame();
+          var t;
+          window.addEventListener("resize", function () {
+            clearTimeout(t);
+            t = setTimeout(function () {
+              if (raf) cancelAnimationFrame(raf);
+              build(); frame();
+            }, 200);
+          });
+          if ("IntersectionObserver" in window && !reduced) {
+            new IntersectionObserver(function (entries) {
+              entries.forEach(function (en) {
+                if (en.isIntersecting) { if (!raf) frame(); }
+                else if (raf) { cancelAnimationFrame(raf); raf = null; }
+              });
+            }).observe(canvas);
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
