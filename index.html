@@ -396,6 +396,21 @@
         background:var(--panel-3);border:1px solid var(--line);border-radius:26px;padding:36px;
         display:flex;flex-direction:column;
       }
+      /* Keep both download buttons on the same baseline: the cards already
+         stretch to equal height in the grid row, so pushing each button down
+         with an auto top margin absorbs the difference in description length
+         above it. The status line and install steps sit underneath. */
+      .dl-card .dl-btn{margin-top:auto}
+      /* Where subgrid is available, share the card rows across the row so the
+         head, description, button, status, and install sections each start at
+         exactly the same height in both cards, whatever their content length. */
+      @media (min-width:821px){
+        @supports (grid-template-rows:subgrid){
+          .dl-grid{grid-template-rows:auto auto auto auto auto;row-gap:0}
+          .dl-card{display:grid;grid-template-rows:subgrid;grid-row:span 5;row-gap:0}
+          .dl-card .dl-btn{margin-top:0}
+        }
+      }
       @media (max-width:560px){.dl-card{padding:28px 22px}}
       .dl-head{display:flex;align-items:center;gap:16px;margin-bottom:14px}
       .dl-head .os{
