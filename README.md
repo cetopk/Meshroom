@@ -36,6 +36,11 @@ server storing your conversations.
 Coming soon. The same rooms, channels, and calls on your phone — join from
 the couch, revive a saved room from anywhere.
 
+### Linux
+
+Coming soon. The same rooms, channels, and calls on your Linux desktop —
+the full Meshroom experience, on the machine you already run.
+
 ## Features
 
 - **Text & voice channels** — organize a room the way your group actually
